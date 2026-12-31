@@ -1,0 +1,38 @@
+# Junta a extensão (ramo owlbear do epm-ficha) com as regras do módulo (main) e publica no GitHub Pages.
+# Para atualizar: aba Actions > Publicar a extensão > Run workflow.
+name: Publicar a extensão
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: KaTsUr1369/epm-ficha
+          ref: owlbear
+      - uses: actions/checkout@v4
+        with:
+          repository: KaTsUr1369/epm-ficha
+          path: modulo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node build.mjs modulo https://katsur1369.github.io/epm-owlbear/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: pages
+        uses: actions/deploy-pages@v4
